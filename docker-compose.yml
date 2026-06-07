@@ -1,0 +1,133 @@
+# ==============================================================================
+# InterviewIQ — Local Development Stack
+#
+# Usage:
+#   docker compose up --build        Start all services (first time or after changes)
+#   docker compose up                Start all services (no rebuild)
+#   docker compose down              Stop all services (data is preserved)
+#   docker compose down -v           Stop and DELETE all data (fresh start)
+#   docker compose logs backend -f   Tail backend logs
+#
+# Services:
+#   postgres  — PostgreSQL 16 (port 5432)
+#   redis     — Redis 7 (port 6379)
+#   backend   — FastAPI + uvicorn with hot-reload (port 8000)
+#   frontend  — React + Vite dev server (port 5173)
+# ==============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 16
+  # Schema auto-applied on first start via /docker-entrypoint-initdb.d/
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-interviewiq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-interviewiq_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-interviewiq}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Mount SQL files — Postgres runs them alphabetically on first start
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+      # Named volume — data survives container restarts
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-interviewiq} -d ${POSTGRES_DB:-interviewiq}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - interviewiq-net
+
+  # ---------------------------------------------------------------------------
+  # Redis 7
+  # Used for session caching, rate limiting, and agent state (Phase 2+)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./infra/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redisdata:/data
+    command: redis-server /usr/local/etc/redis/redis.conf
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - interviewiq-net
+
+  # ---------------------------------------------------------------------------
+  # FastAPI Backend
+  # Hot-reload enabled via volume mount + --reload flag
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    # Override the Dockerfile CMD for development (adds --reload)
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://interviewiq:interviewiq_dev@postgres:5432/interviewiq}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      DEBUG: ${DEBUG:-true}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source code for hot-reload — edit locally, uvicorn reloads instantly
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - interviewiq-net
+
+  # ---------------------------------------------------------------------------
+  # React Frontend (Vite dev server)
+  # Proxies /api requests to backend via vite.config.js
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: builder
+    # Override for development — run Vite dev server instead of nginx
+    command: npm run dev
+    working_dir: /build
+    ports:
+      - "5173:5173"
+    volumes:
+      # Mount source code for hot-reload
+      - ./frontend:/build
+      # Anonymous volume to preserve node_modules installed during build
+      # (prevents host's missing node_modules from overwriting container's)
+      - /build/node_modules
+    depends_on:
+      - backend
+    networks:
+      - interviewiq-net
+
+
+# Named volumes — data persists across container restarts
+volumes:
+  pgdata:
+  redisdata:
+
+
+# Shared network — all services can reach each other by service name
+networks:
+  interviewiq-net:
+    driver: bridge
