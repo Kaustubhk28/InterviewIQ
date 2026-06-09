@@ -13,6 +13,7 @@ Functions:
 
 import json
 import logging
+import re
 from typing import Any
 
 import anthropic
@@ -23,6 +24,19 @@ logger = logging.getLogger(__name__)
 
 _MODEL = "claude-sonnet-4-5"
 _TEMPERATURE = 0  # Deterministic JSON output
+
+
+def _strip_code_fences(text: str) -> str:
+    """
+    Remove markdown code fences that Claude sometimes adds despite instructions.
+    Handles ```json ... ``` and ``` ... ``` wrappers robustly.
+    """
+    text = text.strip()
+    # Strip opening ```json or ```
+    text = re.sub(r"^```(?:json)?\s*\n?", "", text)
+    # Strip closing ```
+    text = re.sub(r"\n?```\s*$", "", text)
+    return text.strip()
 
 
 def _get_client() -> anthropic.AsyncAnthropic:
@@ -134,7 +148,7 @@ async def extract_resume_skills(resume_text: str) -> dict[str, Any]:
     try:
         message = await client.messages.create(
             model=_MODEL,
-            max_tokens=2048,
+            max_tokens=4096,
             temperature=_TEMPERATURE,
             system=_RESUME_SYSTEM,
             messages=[{"role": "user", "content": f"Resume text:\n\n{resume_text}"}],
@@ -143,10 +157,11 @@ async def extract_resume_skills(resume_text: str) -> dict[str, Any]:
     except anthropic.APIError as exc:
         raise ClaudeAPIError(f"Anthropic API error during resume extraction: {exc}") from exc
 
+    stripped = _strip_code_fences(raw)
     try:
-        result = json.loads(raw)
+        result = json.loads(stripped)
     except json.JSONDecodeError as exc:
-        raise ClaudeParseError(f"Claude returned non-JSON for resume extraction: {raw[:300]}") from exc
+        raise ClaudeParseError(f"Claude returned non-JSON for resume extraction: {stripped[:300]}") from exc
 
     if "extracted_skills" not in result or "experience_years" not in result:
         raise ClaudeParseError(f"Missing required keys in resume extraction response: {raw[:300]}")
@@ -184,7 +199,7 @@ async def parse_job_description(jd_text: str) -> dict[str, Any]:
         raise ClaudeAPIError(f"Anthropic API error during JD parsing: {exc}") from exc
 
     try:
-        result = json.loads(raw)
+        result = json.loads(_strip_code_fences(raw))
     except json.JSONDecodeError as exc:
         raise ClaudeParseError(f"Claude returned non-JSON for JD parsing: {raw[:300]}") from exc
 
@@ -232,7 +247,7 @@ async def analyze_skill_gaps(
         raise ClaudeAPIError(f"Anthropic API error during gap analysis: {exc}") from exc
 
     try:
-        result = json.loads(raw)
+        result = json.loads(_strip_code_fences(raw))
     except json.JSONDecodeError as exc:
         raise ClaudeParseError(f"Claude returned non-JSON for gap analysis: {raw[:300]}") from exc
 
