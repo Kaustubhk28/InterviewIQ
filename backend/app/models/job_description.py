@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Boolean, ForeignKey, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMPTZ
+from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -18,6 +18,9 @@ from app.models.base import Base
 if TYPE_CHECKING:
     from app.models.skill_gap import SkillGap
     from app.models.user import User
+
+# Timezone-aware timestamp type for PostgreSQL
+TZ = TIMESTAMP(timezone=True)
 
 
 class JobDescription(Base):
@@ -36,7 +39,7 @@ class JobDescription(Base):
     interview_focus_weights: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     updated_at: Mapped[datetime] = mapped_column(
-        TIMESTAMPTZ,
+        TZ,
         nullable=False,
         server_default=func.now(),
         onupdate=func.now(),

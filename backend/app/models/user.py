@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Boolean, SmallInteger, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMPTZ
+from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -18,6 +18,9 @@ from app.models.base import Base
 if TYPE_CHECKING:
     from app.models.job_description import JobDescription
     from app.models.skill_gap import SkillGap
+
+# Timezone-aware timestamp type for PostgreSQL
+TZ = TIMESTAMP(timezone=True)
 
 
 class User(Base):
@@ -34,9 +37,9 @@ class User(Base):
     preferences: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     is_mentor: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    last_login_at: Mapped[datetime | None] = mapped_column(TIMESTAMPTZ, nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(TZ, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
-        TIMESTAMPTZ,
+        TZ,
         nullable=False,
         server_default=func.now(),
         onupdate=func.now(),
