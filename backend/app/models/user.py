@@ -17,6 +17,7 @@ from app.models.base import Base
 
 if TYPE_CHECKING:
     from app.models.job_description import JobDescription
+    from app.models.session import Session
     from app.models.skill_gap import SkillGap
 
 # Timezone-aware timestamp type for PostgreSQL
@@ -50,5 +51,8 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
     skill_gaps: Mapped[list["SkillGap"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    sessions: Mapped[list["Session"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )

@@ -14,13 +14,14 @@ from httpx import ASGITransport, AsyncClient
 from app.main import app
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 async def client():
     """
     Async HTTP test client for the FastAPI app.
 
     Uses httpx's ASGITransport to call the app directly (in-process),
     so tests run fast and don't need a running server.
+    Scoped to session so all tests share one event loop and one DB connection pool.
     """
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:

@@ -47,7 +47,7 @@ async def test_create_jd_happy_path(client):
     # Create a user first
     user = await client.post(
         "/api/v1/users",
-        json={"email": "jdtest@example.com", "display_name": "JD Tester"},
+        json={"email": f"jdtest_{uuid.uuid4().hex[:8]}@example.com", "display_name": "JD Tester"},
     )
     assert user.status_code == 201
     user_id = user.json()["id"]
@@ -99,7 +99,7 @@ async def test_get_jd_returns_200(client):
     # Create user + JD
     user = await client.post(
         "/api/v1/users",
-        json={"email": "getjd@example.com", "display_name": "Get JD"},
+        json={"email": f"getjd_{uuid.uuid4().hex[:8]}@example.com", "display_name": "Get JD"},
     )
     user_id = user.json()["id"]
 

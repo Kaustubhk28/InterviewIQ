@@ -25,11 +25,11 @@ async def test_create_user_returns_201(client):
     """Valid POST /users returns 201 with the created user."""
     response = await client.post(
         "/api/v1/users",
-        json={"email": "newuser@example.com", "display_name": "New User"},
+        json={"email": f"newuser_{uuid.uuid4().hex[:8]}@example.com", "display_name": "New User"},
     )
     assert response.status_code == 201
     data = response.json()
-    assert data["email"] == "newuser@example.com"
+    assert data["email"].startswith("newuser_")
     assert data["display_name"] == "New User"
     assert "id" in data
     assert data["skills"] == []
@@ -39,7 +39,7 @@ async def test_create_user_returns_201(client):
 @pytest.mark.asyncio
 async def test_create_user_duplicate_email_returns_409(client):
     """Creating two users with the same email returns 409 on the second request."""
-    payload = {"email": "dup@example.com", "display_name": "Dup User"}
+    payload = {"email": f"dup_{uuid.uuid4().hex[:8]}@example.com", "display_name": "Dup User"}
     r1 = await client.post("/api/v1/users", json=payload)
     assert r1.status_code == 201
 
@@ -78,7 +78,7 @@ async def test_get_user_returns_200(client):
     """GET /users/{id} returns 200 for an existing user."""
     create = await client.post(
         "/api/v1/users",
-        json={"email": "getme@example.com", "display_name": "Get Me"},
+        json={"email": f"getme_{uuid.uuid4().hex[:8]}@example.com", "display_name": "Get Me"},
     )
     assert create.status_code == 201
     user_id = create.json()["id"]
@@ -106,7 +106,7 @@ async def test_resume_upload_wrong_content_type_returns_422(client):
     """Uploading a non-PDF file returns 422."""
     create = await client.post(
         "/api/v1/users",
-        json={"email": "pdftest1@example.com", "display_name": "PDF Test"},
+        json={"email": f"pdftest1_{uuid.uuid4().hex[:8]}@example.com", "display_name": "PDF Test"},
     )
     user_id = create.json()["id"]
 
@@ -122,7 +122,7 @@ async def test_resume_upload_empty_file_returns_422(client):
     """Uploading an empty file returns 422."""
     create = await client.post(
         "/api/v1/users",
-        json={"email": "pdftest2@example.com", "display_name": "PDF Test 2"},
+        json={"email": f"pdftest2_{uuid.uuid4().hex[:8]}@example.com", "display_name": "PDF Test 2"},
     )
     user_id = create.json()["id"]
 
@@ -152,7 +152,7 @@ async def test_resume_upload_happy_path(client):
     """
     create = await client.post(
         "/api/v1/users",
-        json={"email": "happyresume@example.com", "display_name": "Happy"},
+        json={"email": f"happyresume_{uuid.uuid4().hex[:8]}@example.com", "display_name": "Happy"},
     )
     user_id = create.json()["id"]
 

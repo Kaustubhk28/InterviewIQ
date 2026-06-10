@@ -14,6 +14,7 @@ from fastapi import APIRouter
 from app.api.v1.analysis import router as analysis_router
 from app.api.v1.health import router as health_router
 from app.api.v1.jd import router as jd_router
+from app.api.v1.sessions import router as sessions_router
 from app.api.v1.users import router as users_router
 
 v1_router = APIRouter(prefix="/api/v1")
@@ -21,3 +22,4 @@ v1_router.include_router(health_router)
 v1_router.include_router(users_router)
 v1_router.include_router(jd_router)
 v1_router.include_router(analysis_router)
+v1_router.include_router(sessions_router)

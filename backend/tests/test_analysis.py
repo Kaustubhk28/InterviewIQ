@@ -47,7 +47,7 @@ async def test_analyze_user_not_found_returns_404(client):
     # Create user + JD
     user = await client.post(
         "/api/v1/users",
-        json={"email": "analyzejd@example.com", "display_name": "Analyze JD"},
+        json={"email": f"analyzejd_{uuid.uuid4().hex[:8]}@example.com", "display_name": "Analyze JD"},
     )
     user_id = user.json()["id"]
 
@@ -82,7 +82,7 @@ async def test_analyze_no_resume_returns_422(client):
     """Analyzing for a user who has no resume yet returns 422."""
     user = await client.post(
         "/api/v1/users",
-        json={"email": "noresume@example.com", "display_name": "No Resume"},
+        json={"email": f"noresume_{uuid.uuid4().hex[:8]}@example.com", "display_name": "No Resume"},
     )
     user_id = user.json()["id"]
 
@@ -122,7 +122,7 @@ async def test_analyze_happy_path(client):
     # Setup: user with skills + JD with required_skills
     user = await client.post(
         "/api/v1/users",
-        json={"email": "fullflow@example.com", "display_name": "Full Flow"},
+        json={"email": f"fullflow_{uuid.uuid4().hex[:8]}@example.com", "display_name": "Full Flow"},
     )
     user_id = user.json()["id"]
 

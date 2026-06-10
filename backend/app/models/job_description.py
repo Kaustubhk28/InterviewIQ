@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
 if TYPE_CHECKING:
+    from app.models.session import Session
     from app.models.skill_gap import SkillGap
     from app.models.user import User
 
@@ -49,4 +50,7 @@ class JobDescription(Base):
     user: Mapped["User"] = relationship(back_populates="job_descriptions")
     skill_gaps: Mapped[list["SkillGap"]] = relationship(
         back_populates="job_description", cascade="all, delete-orphan"
+    )
+    sessions: Mapped[list["Session"]] = relationship(
+        back_populates="job_description"
     )
