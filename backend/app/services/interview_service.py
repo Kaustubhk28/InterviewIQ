@@ -22,7 +22,7 @@ from app.services.claude_service import ClaudeAPIError, ClaudeParseError
 
 logger = logging.getLogger(__name__)
 
-_MODEL = "claude-sonnet-4-5"
+_MODEL = "claude-sonnet-4-6"
 _TEMPERATURE = 0
 
 
