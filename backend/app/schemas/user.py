@@ -26,7 +26,34 @@ class UserResponse(BaseModel):
     skills: list[Any]
     experience_years: int | None
     is_mentor: bool
+    current_rung: str
+    rung_advanced_at: datetime | None
     created_at: datetime
+
+
+class LadderCriterion(BaseModel):
+    """One rung with its openly shown criteria."""
+
+    rung: str
+    changes: str
+    advance_when: str
+    unlocked: bool
+
+
+class LadderStateResponse(BaseModel):
+    """Ladder state plus criteria, shown openly in the interface."""
+
+    current_rung: str
+    rung_advanced_at: datetime | None
+    allowed_modes: list[str]
+    criteria: list[LadderCriterion]
+
+
+class LadderUpdate(BaseModel):
+    """Body for POST /users/{user_id}/ladder."""
+
+    target_rung: str
+    confirm: bool = False
 
 
 class ResumeUploadResponse(BaseModel):

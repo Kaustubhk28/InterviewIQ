@@ -36,6 +36,7 @@ from app.schemas.session import (
 )
 from app.services import interview_service
 from app.services.claude_service import ClaudeAPIError, ClaudeParseError
+from app.services.ladder_service import allowed_modes
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/sessions", tags=["sessions"])
@@ -59,13 +60,11 @@ async def create_session(
     Sets status='setup'. Call POST /sessions/{id}/start to begin.
     """
     # Validate user
-    user = await _get_user_or_404(body.user_id, db)
+    await _get_user_or_404(body.user_id, db)
 
     # Optionally validate JD
     if body.jd_id is not None:
-        jd_result = await db.execute(
-            select(JobDescription).where(JobDescription.id == body.jd_id)
-        )
+        jd_result = await db.execute(select(JobDescription).where(JobDescription.id == body.jd_id))
         if not jd_result.scalar_one_or_none():
             raise HTTPException(status_code=404, detail="Job description not found")
 
@@ -105,9 +104,7 @@ async def start_session(
     jd_data: dict = {}
     skill_gaps: list = []
     if session.job_description_id:
-        jd_result = await db.execute(
-            select(JobDescription).where(JobDescription.id == session.job_description_id)
-        )
+        jd_result = await db.execute(select(JobDescription).where(JobDescription.id == session.job_description_id))
         jd = jd_result.scalar_one_or_none()
         if jd:
             jd_data = {
@@ -145,7 +142,7 @@ async def start_session(
         raise HTTPException(
             status_code=502,
             detail="AI question generation failed. Please try again.",
-        )
+        ) from exc
 
     # Persist Question rows + SessionQuestion rows.
     # Store (sq, question) pairs to avoid async lazy-loading issues later.
@@ -206,6 +203,102 @@ async def get_session(
     return SessionResponse.model_validate(session)
 
 
+async def process_text_answer(
+    db: AsyncSession,
+    session: Session,
+    sq: SessionQuestion,
+    answer_text: str,
+    answer_mode: str,
+    delivery: dict | None = None,
+) -> tuple[Answer, QuestionInSession | None, bool]:
+    """Score and store one answer, then locate the next unanswered question.
+
+    Shared by the typed HTTP endpoint and the voice WebSocket handler so a
+    spoken transcript gets exactly the same scoring as typed text.
+    Claude errors propagate for the caller to map onto its transport.
+    Delivery metrics (wpm/fillers) ride along when the caller measured them.
+    """
+    # Guard: no existing answer for this session_question
+    existing_answer_result = await db.execute(select(Answer).where(Answer.session_question_id == sq.id))
+    if existing_answer_result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=409,
+            detail="This question has already been answered.",
+        )
+
+    # Load question text for scoring
+    q_result = await db.execute(select(Question).where(Question.id == sq.question_id))
+    question = q_result.scalar_one_or_none()
+    if not question:
+        raise HTTPException(status_code=404, detail="Question record not found.")
+
+    # Score the answer via Claude
+    score_data = await interview_service.score_behavioral_answer(
+        question_text=question.question_text,
+        answer_text=answer_text,
+        persona=session.persona,
+    )
+
+    # Persist answer
+    metrics = delivery or {}
+    answer = Answer(
+        session_question_id=sq.id,
+        user_id=session.user_id,
+        answer_text=answer_text,
+        answer_mode=answer_mode,
+        wpm=metrics.get("wpm"),
+        filler_count=metrics.get("filler_count"),
+        filler_counts=metrics.get("fillers"),
+        score_ambiguity=score_data.get("score_ambiguity"),
+        score_scope_influence=score_data.get("score_scope_influence"),
+        score_execution=score_data.get("score_execution"),
+        score_communication=score_data.get("score_communication"),
+        score_impact=score_data.get("score_impact"),
+        total_score=score_data.get("total_score"),
+        star_detected=score_data.get("star_detected", False),
+        star_quality=score_data.get("star_quality"),
+        feedback_text=score_data.get("feedback_text"),
+        improvement_suggestion=score_data.get("improvement_suggestion"),
+        rewrite_example=score_data.get("rewrite_example"),
+    )
+    db.add(answer)
+    await db.flush()
+
+    # Find next unanswered question
+    all_sq_result = await db.execute(
+        select(SessionQuestion).where(SessionQuestion.session_id == session.id).order_by(SessionQuestion.position)
+    )
+    all_sqs = all_sq_result.scalars().all()
+
+    answered_sq_ids_result = await db.execute(
+        select(Answer.session_question_id).where(Answer.session_question_id.in_([s.id for s in all_sqs]))
+    )
+    answered_ids = {row for row in answered_sq_ids_result.scalars().all()}
+
+    next_sq = next((s for s in all_sqs if s.id not in answered_ids), None)
+
+    next_question: QuestionInSession | None = None
+    session_complete = False
+
+    if next_sq:
+        # Load next question text
+        next_q_result = await db.execute(select(Question).where(Question.id == next_sq.question_id))
+        next_question_obj = next_q_result.scalar_one_or_none()
+        if next_question_obj:
+            # Mark it as asked
+            next_sq.asked_at = datetime.now(timezone.utc)
+            next_question = QuestionInSession(
+                session_question_id=next_sq.id,
+                position=next_sq.position,
+                question_text=next_question_obj.question_text,
+                expected_format=next_question_obj.expected_format,
+            )
+    else:
+        session_complete = True
+
+    return answer, next_question, session_complete
+
+
 @router.post("/{session_id}/answers", response_model=AnswerResponse)
 async def submit_answer(
     session_id: uuid.UUID,
@@ -226,6 +319,17 @@ async def submit_answer(
             detail=f"Session is '{session.status}'. Only active sessions accept answers.",
         )
 
+    # Ladder gate: voice/video answers unlock by rung; stepping back to text is always allowed.
+    user_result = await db.execute(select(User).where(User.id == session.user_id))
+    rung_user = user_result.scalar_one_or_none()
+    rung = rung_user.current_rung if rung_user else "typing"
+    if body.answer_mode not in allowed_modes(rung):
+        needed = "voice" if body.answer_mode == "voice" else "camera"
+        raise HTTPException(
+            status_code=422,
+            detail=f"'{body.answer_mode}' answers unlock on the {needed} rung (currently {rung}).",
+        )
+
     # Validate session_question belongs to this session
     sq_result = await db.execute(
         select(SessionQuestion).where(
@@ -241,97 +345,16 @@ async def submit_answer(
         )
 
     # Guard: no existing answer for this session_question
-    existing_answer_result = await db.execute(
-        select(Answer).where(Answer.session_question_id == body.session_question_id)
-    )
-    if existing_answer_result.scalar_one_or_none():
-        raise HTTPException(
-            status_code=409,
-            detail="This question has already been answered.",
-        )
-
-    # Load question text for scoring
-    q_result = await db.execute(
-        select(Question).where(Question.id == sq.question_id)
-    )
-    question = q_result.scalar_one_or_none()
-    if not question:
-        raise HTTPException(status_code=404, detail="Question record not found.")
-
-    # Score the answer via Claude
     try:
-        score_data = await interview_service.score_behavioral_answer(
-            question_text=question.question_text,
-            answer_text=body.answer_text,
-            persona=session.persona,
+        answer, next_question, session_complete = await process_text_answer(
+            db, session, sq, body.answer_text, body.answer_mode
         )
     except (ClaudeAPIError, ClaudeParseError) as exc:
         logger.error("Answer scoring failed for session=%s sq=%s: %s", session_id, sq.id, exc)
         raise HTTPException(
             status_code=502,
             detail="AI answer scoring failed. Please try again.",
-        )
-
-    # Persist answer
-    answer = Answer(
-        session_question_id=sq.id,
-        user_id=session.user_id,
-        answer_text=body.answer_text,
-        answer_mode="text",
-        score_ambiguity=score_data.get("score_ambiguity"),
-        score_scope_influence=score_data.get("score_scope_influence"),
-        score_execution=score_data.get("score_execution"),
-        score_communication=score_data.get("score_communication"),
-        score_impact=score_data.get("score_impact"),
-        total_score=score_data.get("total_score"),
-        star_detected=score_data.get("star_detected", False),
-        star_quality=score_data.get("star_quality"),
-        feedback_text=score_data.get("feedback_text"),
-        improvement_suggestion=score_data.get("improvement_suggestion"),
-        rewrite_example=score_data.get("rewrite_example"),
-    )
-    db.add(answer)
-    await db.flush()
-
-    # Find next unanswered question
-    all_sq_result = await db.execute(
-        select(SessionQuestion)
-        .where(SessionQuestion.session_id == session_id)
-        .order_by(SessionQuestion.position)
-    )
-    all_sqs = all_sq_result.scalars().all()
-
-    answered_sq_ids_result = await db.execute(
-        select(Answer.session_question_id).where(
-            Answer.session_question_id.in_([s.id for s in all_sqs])
-        )
-    )
-    answered_ids = {row for row in answered_sq_ids_result.scalars().all()}
-
-    next_sq = next(
-        (s for s in all_sqs if s.id not in answered_ids), None
-    )
-
-    next_question: QuestionInSession | None = None
-    session_complete = False
-
-    if next_sq:
-        # Load next question text
-        next_q_result = await db.execute(
-            select(Question).where(Question.id == next_sq.question_id)
-        )
-        next_question_obj = next_q_result.scalar_one_or_none()
-        if next_question_obj:
-            # Mark it as asked
-            next_sq.asked_at = datetime.now(timezone.utc)
-            next_question = QuestionInSession(
-                session_question_id=next_sq.id,
-                position=next_sq.position,
-                question_text=next_question_obj.question_text,
-                expected_format=next_question_obj.expected_format,
-            )
-    else:
-        session_complete = True
+        ) from exc
 
     return AnswerResponse(
         answer_id=answer.id,
@@ -348,6 +371,9 @@ async def submit_answer(
         feedback_text=answer.feedback_text,
         improvement_suggestion=answer.improvement_suggestion,
         rewrite_example=answer.rewrite_example,
+        wpm=answer.wpm,
+        filler_count=answer.filler_count,
+        filler_counts=answer.filler_counts,
         next_question=next_question,
         session_complete=session_complete,
     )
@@ -373,20 +399,14 @@ async def complete_session(
 
     # Load all session_questions + answers
     all_sq_result = await db.execute(
-        select(SessionQuestion)
-        .where(SessionQuestion.session_id == session_id)
-        .order_by(SessionQuestion.position)
+        select(SessionQuestion).where(SessionQuestion.session_id == session_id).order_by(SessionQuestion.position)
     )
     all_sqs = all_sq_result.scalars().all()
 
     # Load answers for all session_questions
     sq_ids = [sq.id for sq in all_sqs]
-    answers_result = await db.execute(
-        select(Answer).where(Answer.session_question_id.in_(sq_ids))
-    )
-    answers_by_sq: dict[uuid.UUID, Answer] = {
-        a.session_question_id: a for a in answers_result.scalars().all()
-    }
+    answers_result = await db.execute(select(Answer).where(Answer.session_question_id.in_(sq_ids)))
+    answers_by_sq: dict[uuid.UUID, Answer] = {a.session_question_id: a for a in answers_result.scalars().all()}
 
     unanswered = [sq for sq in all_sqs if sq.id not in answers_by_sq]
     if unanswered:
@@ -402,19 +422,21 @@ async def complete_session(
         q = q_result.scalar_one_or_none()
         a = answers_by_sq[sq.id]
         if q:
-            questions_with_answers.append({
-                "question_text": q.question_text,
-                "answer_text": a.answer_text,
-                "scores": {
-                    "ambiguity": a.score_ambiguity,
-                    "scope_influence": a.score_scope_influence,
-                    "execution": a.score_execution,
-                    "communication": a.score_communication,
-                    "impact": a.score_impact,
-                    "total_score": a.total_score,
-                },
-                "feedback_text": a.feedback_text,
-            })
+            questions_with_answers.append(
+                {
+                    "question_text": q.question_text,
+                    "answer_text": a.answer_text,
+                    "scores": {
+                        "ambiguity": a.score_ambiguity,
+                        "scope_influence": a.score_scope_influence,
+                        "execution": a.score_execution,
+                        "communication": a.score_communication,
+                        "impact": a.score_impact,
+                        "total_score": a.total_score,
+                    },
+                    "feedback_text": a.feedback_text,
+                }
+            )
 
     # Compute overall_score
     scores = [a.total_score for a in answers_by_sq.values() if a.total_score is not None]
@@ -431,7 +453,7 @@ async def complete_session(
         raise HTTPException(
             status_code=502,
             detail="AI summary generation failed. Please try again.",
-        )
+        ) from exc
 
     # Compute duration
     now = datetime.now(timezone.utc)
@@ -440,6 +462,7 @@ async def complete_session(
         started = session.started_at
         if started.tzinfo is None:
             from datetime import timezone as tz
+
             started = started.replace(tzinfo=tz.utc)
         duration = int((now - started).total_seconds())
 
@@ -484,19 +507,13 @@ async def get_session_summary(
         )
 
     all_sq_result = await db.execute(
-        select(SessionQuestion)
-        .where(SessionQuestion.session_id == session_id)
-        .order_by(SessionQuestion.position)
+        select(SessionQuestion).where(SessionQuestion.session_id == session_id).order_by(SessionQuestion.position)
     )
     all_sqs = all_sq_result.scalars().all()
 
     sq_ids = [sq.id for sq in all_sqs]
-    answers_result = await db.execute(
-        select(Answer).where(Answer.session_question_id.in_(sq_ids))
-    )
-    answers_by_sq: dict[uuid.UUID, Answer] = {
-        a.session_question_id: a for a in answers_result.scalars().all()
-    }
+    answers_result = await db.execute(select(Answer).where(Answer.session_question_id.in_(sq_ids)))
+    answers_by_sq: dict[uuid.UUID, Answer] = {a.session_question_id: a for a in answers_result.scalars().all()}
 
     return await _build_summary_response(session, all_sqs, answers_by_sq, db)
 

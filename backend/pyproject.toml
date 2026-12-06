@@ -20,7 +20,15 @@ select = [
 ]
 ignore = [
     "E501",  # line too long (handled by formatter)
+    # datetime.UTC does not exist in this runtime (verified: hasattr False on
+    # the container's Python 3.12.16), so timezone.utc stays.
+    "UP017",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI requires Depends()/Query()/File() calls as parameter defaults for
+# dependency injection; there is no idiomatic alternative.
+"app/api/**/*.py" = ["B008"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

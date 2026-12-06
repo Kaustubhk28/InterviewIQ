@@ -10,7 +10,6 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # GET /api/v1/jd/{jd_id}/gaps  (before analyze has been run)
 # ---------------------------------------------------------------------------
@@ -167,9 +166,27 @@ async def test_analyze_happy_path(client):
 
     # Run gap analysis (mocked Claude)
     gap_response = [
-        {"skill_name": "Python", "match_type": "strong", "confidence_score": 0.95, "bridge_suggestion": None, "evidence": "Python at Corp"},
-        {"skill_name": "SQL", "match_type": "partial", "confidence_score": 0.70, "bridge_suggestion": "Highlight analytical SQL experience.", "evidence": "SQL daily"},
-        {"skill_name": "Spark", "match_type": "gap", "confidence_score": 0.90, "bridge_suggestion": "Take Spark fundamentals course.", "evidence": None},
+        {
+            "skill_name": "Python",
+            "match_type": "strong",
+            "confidence_score": 0.95,
+            "bridge_suggestion": None,
+            "evidence": "Python at Corp",
+        },
+        {
+            "skill_name": "SQL",
+            "match_type": "partial",
+            "confidence_score": 0.70,
+            "bridge_suggestion": "Highlight analytical SQL experience.",
+            "evidence": "SQL daily",
+        },
+        {
+            "skill_name": "Spark",
+            "match_type": "gap",
+            "confidence_score": 0.90,
+            "bridge_suggestion": "Take Spark fundamentals course.",
+            "evidence": None,
+        },
     ]
 
     with patch("app.services.claude_service.analyze_skill_gaps", new_callable=AsyncMock) as mock_gaps:

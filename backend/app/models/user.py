@@ -5,7 +5,6 @@ Mirrors the schema in infra/postgres/001_initial_schema.sql exactly.
 No auth in Phase 1 — password_hash defaults to empty string.
 """
 
-import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -19,6 +18,7 @@ if TYPE_CHECKING:
     from app.models.job_description import JobDescription
     from app.models.session import Session
     from app.models.skill_gap import SkillGap
+    from app.models.story import Story
 
 # Timezone-aware timestamp type for PostgreSQL
 TZ = TIMESTAMP(timezone=True)
@@ -38,6 +38,8 @@ class User(Base):
     preferences: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     is_mentor: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    current_rung: Mapped[str] = mapped_column(String(20), nullable=False, default="typing")
+    rung_advanced_at: Mapped[datetime | None] = mapped_column(TZ, nullable=True)
     last_login_at: Mapped[datetime | None] = mapped_column(TZ, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         TZ,
@@ -47,12 +49,7 @@ class User(Base):
     )
 
     # Relationships
-    job_descriptions: Mapped[list["JobDescription"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
-    skill_gaps: Mapped[list["SkillGap"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
-    sessions: Mapped[list["Session"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
+    job_descriptions: Mapped[list["JobDescription"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    skill_gaps: Mapped[list["SkillGap"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    sessions: Mapped[list["Session"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    stories: Mapped[list["Story"]] = relationship(back_populates="user", cascade="all, delete-orphan")

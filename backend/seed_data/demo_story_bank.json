@@ -1,0 +1,36 @@
+{
+  "version": "demo-sample-1",
+  "note": "DEMO ONLY — small, clearly generic sample set for public demos and screenshots. NOT real practice data. Fictional person, invented numbers. Real story banks (pilot, draft2) stay out of anything public.",
+  "canonical_facts": {
+    "demo_reports_automated": "12 weekly reports automated",
+    "demo_time_saved": "5 hours saved per week",
+    "demo_teammates_trained": "4 teammates trained on the new workflow"
+  },
+  "ratings_scale": ["Shaky", "Solid", "Nailed it"],
+  "stories": [
+    {
+      "id": "D1",
+      "title": "Automated the weekly sales report",
+      "competencies": ["Execution & Delivering Results", "Impact"],
+      "facts_used": ["demo_reports_automated", "demo_time_saved"],
+      "initial_rating": "Solid",
+      "full_version": "Our team compiled the weekly sales report by hand every Friday, copying numbers between spreadsheets. I built a small script that pulls the figures together automatically. Twelve weekly reports now generate themselves, saving about five hours a week."
+    },
+    {
+      "id": "D2",
+      "title": "Calmed an upset launch by owning the timeline",
+      "competencies": ["Ambiguity", "Communication"],
+      "facts_used": [],
+      "initial_rating": "Shaky",
+      "full_version": "A launch slipped without warning and two teams blamed each other in the status meeting. I took the whiteboard, mapped what was actually blocked versus merely late, and proposed a revised date everyone could defend. We shipped on the new date with no further surprises."
+    },
+    {
+      "id": "D3",
+      "title": "Trained teammates on the new review workflow",
+      "competencies": ["Scope & Influence", "Communication"],
+      "facts_used": ["demo_teammates_trained"],
+      "initial_rating": "Nailed it",
+      "full_version": "When we adopted a new review workflow, most of the team kept using the old checklist from habit. I ran three short hands-on sessions and wrote a one-page guide. Four teammates switched over in the first week and now teach it to newcomers."
+    }
+  ]
+}

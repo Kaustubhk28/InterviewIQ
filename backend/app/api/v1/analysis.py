@@ -84,7 +84,7 @@ async def analyze_gaps(
         )
     except (ClaudeAPIError, ClaudeParseError) as exc:
         logger.error("Gap analysis failed for jd=%s user=%s: %s", jd_id, user_id, exc)
-        raise HTTPException(status_code=502, detail="AI gap analysis failed. Please try again.")
+        raise HTTPException(status_code=502, detail="AI gap analysis failed. Please try again.") from exc
 
     # Delete previous results for this jd+user (idempotent re-run)
     existing_result = await db.execute(

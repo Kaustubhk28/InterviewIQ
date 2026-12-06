@@ -27,9 +27,7 @@ TZ = TIMESTAMP(timezone=True)
 class JobDescription(Base):
     __tablename__ = "job_descriptions"
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     raw_text: Mapped[str] = mapped_column(Text, nullable=False)
     source_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     company_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -48,9 +46,5 @@ class JobDescription(Base):
 
     # Relationships
     user: Mapped["User"] = relationship(back_populates="job_descriptions")
-    skill_gaps: Mapped[list["SkillGap"]] = relationship(
-        back_populates="job_description", cascade="all, delete-orphan"
-    )
-    sessions: Mapped[list["Session"]] = relationship(
-        back_populates="job_description"
-    )
+    skill_gaps: Mapped[list["SkillGap"]] = relationship(back_populates="job_description", cascade="all, delete-orphan")
+    sessions: Mapped[list["Session"]] = relationship(back_populates="job_description")

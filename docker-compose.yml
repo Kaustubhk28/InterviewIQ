@@ -120,6 +120,32 @@ services:
     networks:
       - interviewiq-net
 
+  # ---------------------------------------------------------------------------
+  # Streamlit progress dashboard (Stage 6, Evening 4)
+  # Optional: does NOT start with the stack (profile). Run it with:
+  #   docker compose --profile analytics up dashboard --build
+  # Reads the dbt marts straight from Postgres; never touches practice flow.
+  # ---------------------------------------------------------------------------
+  dashboard:
+    build:
+      context: ./analytics
+      dockerfile: Dockerfile
+    profiles:
+      - analytics
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-interviewiq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-interviewiq_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-interviewiq}
+    ports:
+      - "8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - interviewiq-net
+
 
 # Named volumes — data persists across container restarts
 volumes:

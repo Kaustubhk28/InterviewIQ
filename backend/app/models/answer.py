@@ -28,13 +28,9 @@ class Answer(Base):
     session_question_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("session_questions.id", ondelete="CASCADE"), nullable=False
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     answer_text: Mapped[str | None] = mapped_column(Text, nullable=True)
-    answer_mode: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="text"
-    )
+    answer_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="text")
     duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     # Behavioral scores: 1-5 (SMALLINT)
@@ -55,15 +51,18 @@ class Answer(Base):
     star_detected: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     star_quality: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
 
+    # Delivery metrics (Stage 5 Evening 3) — voice answers only, NULL for typed
+    wpm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    filler_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    filler_counts: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+
     # Claude-generated feedback
     feedback_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     improvement_suggestion: Mapped[str | None] = mapped_column(Text, nullable=True)
     rewrite_example: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     attempt_number: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=1)
-    submitted_at: Mapped[datetime] = mapped_column(
-        TZ, nullable=False, server_default=func.now()
-    )
+    submitted_at: Mapped[datetime] = mapped_column(TZ, nullable=False, server_default=func.now())
 
     # Relationships
     session_question: Mapped["SessionQuestion"] = relationship(back_populates="answers")

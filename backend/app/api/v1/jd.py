@@ -41,7 +41,7 @@ async def create_job_description(body: JDCreate, db: AsyncSession = Depends(get_
         parsed = await claude_service.parse_job_description(body.raw_text)
     except (ClaudeAPIError, ClaudeParseError) as exc:
         logger.error("JD Claude parsing failed: %s", exc)
-        raise HTTPException(status_code=502, detail="AI parsing failed. Please try again.")
+        raise HTTPException(status_code=502, detail="AI parsing failed. Please try again.") from exc
 
     jd = JobDescription(
         user_id=body.user_id,

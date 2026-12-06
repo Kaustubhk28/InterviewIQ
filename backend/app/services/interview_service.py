@@ -141,6 +141,7 @@ async def generate_behavioral_questions(
     skill_gaps: list[dict[str, Any]],
     persona: str,
     n: int = 5,
+    story_context: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Generate n behavioral interview questions tailored to the JD and candidate gaps.
@@ -150,6 +151,8 @@ async def generate_behavioral_questions(
         skill_gaps: List of gap dicts from gap analysis (skill_name, match_type, bridge_suggestion).
         persona: One of "alex", "jordan", "morgan".
         n: Number of questions to generate (default 5).
+        story_context: Optional story dict (title, competencies, full_version) the
+            questions should draw out — used by the five-minute daily mode.
 
     Returns:
         List of question dicts with: question_text, category, subcategory,
@@ -164,6 +167,11 @@ async def generate_behavioral_questions(
         f"Candidate skill gaps (partial/gap matches to address):\n"
         f"{json.dumps(partial_gaps, indent=2)}"
     )
+    if story_context:
+        user_message += (
+            f"\n\nCandidate story to draw out (ask questions this story could answer):\n"
+            f"{json.dumps(story_context, indent=2)}"
+        )
 
     client = _get_client()
     try:
@@ -182,9 +190,7 @@ async def generate_behavioral_questions(
     try:
         result = json.loads(stripped)
     except json.JSONDecodeError as exc:
-        raise ClaudeParseError(
-            f"Claude returned non-JSON for question generation: {stripped[:300]}"
-        ) from exc
+        raise ClaudeParseError(f"Claude returned non-JSON for question generation: {stripped[:300]}") from exc
 
     if not isinstance(result, list):
         raise ClaudeParseError(f"Claude returned non-list for question generation: {stripped[:300]}")
@@ -214,10 +220,7 @@ async def score_behavioral_answer(
     persona_desc = _PERSONA_DESCRIPTIONS.get(persona, _PERSONA_DESCRIPTIONS["jordan"])
     system = _SCORING_SYSTEM.format(persona_desc=persona_desc)
 
-    user_message = (
-        f"Interview question:\n{question_text}\n\n"
-        f"Candidate's answer:\n{answer_text}"
-    )
+    user_message = f"Interview question:\n{question_text}\n\nCandidate's answer:\n{answer_text}"
 
     client = _get_client()
     try:
@@ -236,20 +239,21 @@ async def score_behavioral_answer(
     try:
         result = json.loads(stripped)
     except json.JSONDecodeError as exc:
-        raise ClaudeParseError(
-            f"Claude returned non-JSON for answer scoring: {stripped[:300]}"
-        ) from exc
+        raise ClaudeParseError(f"Claude returned non-JSON for answer scoring: {stripped[:300]}") from exc
 
     required_keys = {
-        "score_ambiguity", "score_scope_influence", "score_execution",
-        "score_communication", "score_impact", "star_detected",
+        "score_ambiguity",
+        "score_scope_influence",
+        "score_execution",
+        "score_communication",
+        "score_impact",
+        "star_detected",
     }
     if not required_keys.issubset(result.keys()):
         raise ClaudeParseError(f"Missing required keys in scoring response: {stripped[:300]}")
 
     # Clamp scores to [1, 5] range and compute total_score (0-100)
-    dims = ["score_ambiguity", "score_scope_influence", "score_execution",
-            "score_communication", "score_impact"]
+    dims = ["score_ambiguity", "score_scope_influence", "score_execution", "score_communication", "score_impact"]
     for dim in dims:
         if result.get(dim) is not None:
             result[dim] = max(1, min(5, int(result[dim])))
@@ -300,9 +304,7 @@ async def generate_session_summary(
     try:
         result = json.loads(stripped)
     except json.JSONDecodeError as exc:
-        raise ClaudeParseError(
-            f"Claude returned non-JSON for session summary: {stripped[:300]}"
-        ) from exc
+        raise ClaudeParseError(f"Claude returned non-JSON for session summary: {stripped[:300]}") from exc
 
     required_keys = {"strengths", "improvements", "predicted_readiness_msg"}
     if not required_keys.issubset(result.keys()):

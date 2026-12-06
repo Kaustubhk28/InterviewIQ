@@ -50,3 +50,26 @@ Backend suite: 37 passed.
 1. Re-run this same flow from a cold `docker compose down && up` to prove it is not a one-off.
 2. Confirm GitHub Actions CI is green on this branch.
 3. Stage 2 picks up B2-adjacent work only per plan order; UI build is not in Stage 2 — track separately.
+
+## Evening 3 (Dec 3–4): cold-start proof + CI-equivalent — DONE
+
+Cold start from zero containers (`up --build -d` after full stop): all 4 services
+healthy, `GET /api/v1/health` → `{"status":"healthy","database":"connected","redis":"connected"}`.
+Re-ran `evening2_walkthrough.py` (log: `evening3_log.txt`): JD parse 201 (3.6s),
+gap analysis 91.7% readiness (8 strong / 3 partial / 1 gap — same single gap: Mentoring),
+session `49463ab0-9f82-449e-baf6-c702ce5844ff` 5/5 answered and scored, overall 61.6,
+summary returned all 5 Q&A pairs. Postgres `pgdata` volume preserved June data
+(same user id, 45-skill resume) across the cold restart. Not a one-off — Stage 1 baseline holds.
+
+CI-equivalent, run locally (branch has no remote tracking branch, so no Actions run exists;
+and `ci.yml` only triggers on push-to-main / PR-to-main, so a branch push alone would not run it):
+- Backend `pytest`: 37 passed (matches Evening 2).
+- Backend `ruff check`: 41 errors, all pre-existing June code (B008 FastAPI `Depends`/`Query`
+  idioms, B904 raise-from, etc.). Both `_MODEL`-fixed service files pass clean.
+- Backend `ruff format --check`: 11 files would reformat, all pre-existing.
+- Frontend `npm run lint`: 2 pre-existing errors (`main.jsx` unused `React`/`App` imports).
+- Frontend `npm run build`: succeeds (27 modules, dist emitted).
+- Nothing above was introduced by the revival commits (`git diff --stat` empty; tree == c7c7c6c).
+- Lint/format debt is real CI debt (a PR to main would run these gates) — queue for Stage 6 cleanup,
+  do not fix ad hoc in Stage 1/2.
+- To get a green Actions run: push branch + open PR to main (outward-facing — needs explicit go-ahead).

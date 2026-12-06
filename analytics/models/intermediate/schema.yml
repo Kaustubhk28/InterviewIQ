@@ -1,0 +1,7 @@
+version: 2
+
+models:
+  - name: int_attempt_scores
+    description: Every attempt enriched with its story and its scored answer, if linked.
+  - name: int_story_rating_history
+    description: Every attempt with the rating that came before it on the same story.
