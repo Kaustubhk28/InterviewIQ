@@ -1,0 +1,65 @@
+{
+  "version": "pilot-draft-1",
+  "note": "PILOT ONLY for Stage 2 testing. Not Draft 2 (20 stories). Numbers marked brief-sourced need checking against the approved resume before they become canonical.",
+  "canonical_facts": {
+    "starmark_ai_assistant": "65 tools, 60 reports, 80 documents",
+    "etl_monthly": "10K+ records monthly at a 99% clean load rate",
+    "letter_tool": "1,350+ letters since June 2026",
+    "starmark_chatbot_outcomes": "onboarding time down 85%, management escalations down 45% (brief-sourced)",
+    "cicd_outcomes": "deployment errors down 95% (brief-sourced)",
+    "sftp_daily": "1,000+ daily records at 100% accuracy (brief-sourced)",
+    "flask_dashboards": "12+ overseas manager dashboards (brief-sourced)",
+    "rag_accuracy": "90%+ accuracy on IPL RAG system (brief-sourced)"
+  },
+  "ratings_scale": ["Shaky", "Solid", "Nailed it"],
+  "stories": [
+    {
+      "id": "P1",
+      "title": "Starmark chatbot cuts onboarding time",
+      "competencies": ["Ambiguity", "Impact"],
+      "facts_used": ["starmark_chatbot_outcomes"],
+      "initial_rating": "Solid",
+      "full_version": "New hires at Starmark were taking weeks to get productive because knowledge lived in scattered docs and people's heads. I scoped the vaguest version of the problem first, then built an assistant on sBERT plus ChromaDB with an Ollama backend so answers stayed grounded in our own content. Onboarding time fell about 85% and management escalations dropped roughly 45%."
+    },
+    {
+      "id": "P2",
+      "title": "Monthly ETL at 99% clean load",
+      "competencies": ["Execution & Delivering Results"],
+      "facts_used": ["etl_monthly"],
+      "initial_rating": "Shaky",
+      "full_version": "Our monthly loads kept arriving messy, so I owned the cleanup end to end and hardened validation before anything hit the warehouse. We now process over ten thousand records a month at about a 99% clean load rate, and the exceptions that remain are triaged the same day."
+    },
+    {
+      "id": "P3",
+      "title": "Letter generation tool reaches 1,350 letters",
+      "competencies": ["Scope & Influence", "Execution & Delivering Results"],
+      "facts_used": ["letter_tool"],
+      "initial_rating": "Shaky",
+      "full_version": "What started as a one-team letter helper kept getting requested by neighboring groups, so I generalized it instead of forking copies. Since June 2026 it has produced over 1,350 letters, and each new team onboards onto the same template and review flow."
+    },
+    {
+      "id": "P4",
+      "title": "Daily SFTP pipelines at full accuracy",
+      "competencies": ["Execution & Delivering Results", "Communication"],
+      "facts_used": ["sftp_daily"],
+      "initial_rating": "Solid",
+      "full_version": "A partner feed was drifting in late and wrong, and downstream teams stopped trusting it. I rebuilt the handoff as automated SFTP pipelines with checks both sides, and reported status in plain language every morning until trust recovered. The feed now moves over a thousand records a day at full accuracy."
+    },
+    {
+      "id": "P5",
+      "title": "CI/CD pipelines cut deployment errors",
+      "competencies": ["Execution & Delivering Results", "Impact"],
+      "facts_used": ["cicd_outcomes"],
+      "initial_rating": "Shaky",
+      "full_version": "Deploys used to fail in ways nobody could reproduce, so I treated the pipeline itself as the product and engineered CI/CD with GitHub Actions around it. Deployment errors fell about 95%, and releases went from anxious events to routine ones."
+    },
+    {
+      "id": "P6",
+      "title": "One Flask dashboard for twelve managers",
+      "competencies": ["Scope & Influence", "Communication"],
+      "facts_used": ["flask_dashboards"],
+      "initial_rating": "Nailed it",
+      "full_version": "Twelve overseas managers each wanted their own view, and the request list was pulling in different directions. I got them into one room, agreed a shared definition set, and shipped a single Flask dashboard with role-based views. One definition, twelve satisfied managers, no more competing spreadsheets."
+    }
+  ]
+}

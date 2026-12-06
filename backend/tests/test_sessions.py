@@ -50,9 +50,7 @@ _MOCK_SUMMARY = {
 async def _create_user(client, prefix: str = "test") -> str:
     """Create a user with a unique email to avoid collisions across test runs."""
     email = f"{prefix}_{uuid.uuid4().hex[:8]}@example.com"
-    resp = await client.post(
-        "/api/v1/users", json={"email": email, "display_name": "Test"}
-    )
+    resp = await client.post("/api/v1/users", json={"email": email, "display_name": "Test"})
     assert resp.status_code == 201
     return resp.json()["id"]
 

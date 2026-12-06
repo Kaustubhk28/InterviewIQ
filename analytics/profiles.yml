@@ -1,0 +1,14 @@
+# dbt profile for the InterviewIQ app database.
+# Docker runs reach Postgres as host "postgres"; local CLI runs use localhost.
+interviewiq:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'postgres') }}"
+      user: "{{ env_var('POSTGRES_USER', 'interviewiq') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'interviewiq_dev') }}"
+      port: 5432
+      dbname: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+      schema: analytics
+      threads: 2

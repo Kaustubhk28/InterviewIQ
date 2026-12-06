@@ -3,6 +3,7 @@ Pydantic schemas for answer submission and response.
 """
 
 import uuid
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -14,6 +15,9 @@ class AnswerSubmit(BaseModel):
 
     session_question_id: uuid.UUID
     answer_text: str = Field(min_length=10, description="Your answer (minimum 10 characters)")
+    answer_mode: Literal["text", "voice", "video"] = Field(
+        default="text", description="Typing, voice, or camera rung mode. Gated by the user's ladder rung."
+    )
 
 
 class AnswerResponse(BaseModel):
@@ -39,6 +43,11 @@ class AnswerResponse(BaseModel):
     # STAR detection
     star_detected: bool
     star_quality: dict | None
+
+    # Delivery metrics (voice answers; None for typed)
+    wpm: float | None
+    filler_count: int | None
+    filler_counts: dict | None
 
     # Feedback
     feedback_text: str | None

@@ -1,0 +1,54 @@
+version: 2
+
+sources:
+  - name: sessions
+    description: Interview sessions — one row per practice run, from setup to summary.
+    database: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+    schema: public
+    tables:
+      - name: sessions
+        description: Session lifecycle, persona, overall score, executive summary.
+      - name: session_questions
+        description: Questions asked per session, in position order.
+
+  - name: attempts
+    description: Story practice attempts — append-only history with consistency flags.
+    database: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+    schema: public
+    tables:
+      - name: story_attempts
+        description: One row per practice attempt; links to sessions/answers where applicable.
+
+  - name: stories
+    description: The story bank — one row per user story with competencies and canonical facts used.
+    database: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+    schema: public
+    tables:
+      - name: stories
+        description: Story text, competencies, current rating, and source file.
+
+  - name: ratings
+    description: Content scores — per-answer dimension scores and totals.
+    database: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+    schema: public
+    tables:
+      - name: answers
+        description: Scored answers with 1-5 dimension scores, total score, and STAR detection.
+
+  - name: roles
+    description: Tracker roles the user interviews for, with parsed requirements.
+    database: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+    schema: public
+    tables:
+      - name: job_descriptions
+        description: JD text, role title, required skills, and tech stack.
+
+  - name: feedback
+    description: Coaching feedback — per-answer text plus delivery metrics.
+    database: "{{ env_var('POSTGRES_DB', 'interviewiq') }}"
+    schema: public
+    tables:
+      - name: answers
+        description: Feedback text, improvement suggestions, rewrite examples, pace, and fillers.
+      - name: skill_gaps
+        description: Bridge suggestions per skill gap, backing role-tailored prep.

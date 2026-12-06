@@ -8,12 +8,10 @@ Tests for the resume upload endpoint mock S3 and Claude at the service layer
 so they don't need real AWS credentials or an Anthropic API key.
 """
 
-import io
 import uuid
 from unittest.mock import AsyncMock, patch
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # POST /api/v1/users

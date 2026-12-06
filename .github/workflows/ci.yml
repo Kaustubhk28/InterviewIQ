@@ -75,6 +75,14 @@ jobs:
         working-directory: backend
         run: ruff format --check .
 
+      - name: Apply database schema
+        # The test database starts empty; mirror the production initdb path
+        # by applying the versioned SQL migrations in order.
+        run: |
+          for f in infra/postgres/*.sql; do
+            psql "postgresql://interviewiq:interviewiq_test@localhost:5432/interviewiq_test" -f "$f"
+          done
+
       - name: Run tests
         working-directory: backend
         env:

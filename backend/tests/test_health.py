@@ -8,6 +8,8 @@ Note: In CI without Postgres/Redis running, the health check will report
 
 import pytest
 
+from app.config import settings
+
 
 @pytest.mark.asyncio
 async def test_health_endpoint_returns_200(client):
@@ -34,4 +36,4 @@ async def test_health_endpoint_returns_version(client):
     response = await client.get("/api/v1/health")
     data = response.json()
 
-    assert data["version"] == "0.1.0"
+    assert data["version"] == settings.APP_VERSION

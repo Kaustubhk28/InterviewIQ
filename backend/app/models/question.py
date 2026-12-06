@@ -8,9 +8,9 @@ No updated_at — Base provides id + created_at only.
 from typing import Any
 
 from sqlalchemy import Boolean, SmallInteger, String, Text
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Enum as SAEnum
 
 from app.models.base import Base
 
@@ -20,11 +20,18 @@ class Question(Base):
 
     category: Mapped[str] = mapped_column(
         SAEnum(
-            "behavioral_universal", "behavioral_company_lp",
-            "technical_sql", "technical_python_dsa", "technical_ml",
-            "technical_statistics", "technical_system_design",
-            "technical_data_modeling", "case_study", "resume_deep_dive",
-            name="question_category", create_type=False,
+            "behavioral_universal",
+            "behavioral_company_lp",
+            "technical_sql",
+            "technical_python_dsa",
+            "technical_ml",
+            "technical_statistics",
+            "technical_system_design",
+            "technical_data_modeling",
+            "case_study",
+            "resume_deep_dive",
+            name="question_category",
+            create_type=False,
         ),
         nullable=False,
     )
@@ -40,9 +47,7 @@ class Question(Base):
     lp_tag: Mapped[str | None] = mapped_column(String(100), nullable=True)
     expected_format: Mapped[str | None] = mapped_column(Text, nullable=True)
     sample_answer: Mapped[str | None] = mapped_column(Text, nullable=True)
-    metadata_: Mapped[dict[str, Any]] = mapped_column(
-        "metadata", JSONB, nullable=False, default=dict
-    )
+    metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, nullable=False, default=dict)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     # Relationships

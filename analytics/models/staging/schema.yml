@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: stg_sessions
+    description: Interview sessions, one row per practice run from setup to summary.
+    columns:
+      - name: session_id
+        description: Primary key, UUID of the session.
+        tests: [unique, not_null]
+      - name: user_id
+        description: Owner of the session.
+      - name: status
+        description: Lifecycle status (setup, active, completed, ...).
+
+  - name: stg_session_questions
+    description: Questions asked per session, in position order.
+    columns:
+      - name: session_question_id
+        description: Primary key, UUID of the session question.
+        tests: [unique, not_null]
+      - name: session_id
+        description: Session this question belongs to.
+
+  - name: stg_answers
+    description: Scored answers with 1-5 dimension scores, feedback, and delivery metrics.
+    columns:
+      - name: answer_id
+        description: Primary key, UUID of the answer.
+        tests: [unique, not_null]
+      - name: score_ambiguity
+        description: Behavioral score 1-5, null when unscored.
+        tests: [{accepted_values: {values: [1, 2, 3, 4, 5]}}]
+      - name: score_scope_influence
+        description: Behavioral score 1-5, null when unscored.
+        tests: [{accepted_values: {values: [1, 2, 3, 4, 5]}}]
+      - name: score_execution
+        description: Behavioral score 1-5, null when unscored.
+        tests: [{accepted_values: {values: [1, 2, 3, 4, 5]}}]
+      - name: score_communication
+        description: Behavioral score 1-5, null when unscored.
+        tests: [{accepted_values: {values: [1, 2, 3, 4, 5]}}]
+      - name: score_impact
+        description: Behavioral score 1-5, null when unscored.
+        tests: [{accepted_values: {values: [1, 2, 3, 4, 5]}}]
+      - name: total_score
+        description: Aggregated score on the 0-100 scale, null when unscored.
+
+  - name: stg_stories
+    description: The story bank, one row per user story.
+    columns:
+      - name: story_id
+        description: Primary key, UUID of the story.
+        tests: [unique, not_null]
+      - name: current_rating
+        description: Current rung rating; never null.
+        tests:
+          - not_null
+          - {accepted_values: {values: ["Shaky", "Solid", "Nailed it"]}}
+
+  - name: stg_story_attempts
+    description: Append-only practice history with consistency flags.
+    columns:
+      - name: attempt_id
+        description: Primary key, UUID of the attempt.
+        tests: [unique, not_null]
+      - name: story_id
+        description: The practiced story; every attempt links to a real story.
+        tests:
+          - not_null
+          - {relationships: {to: ref("stg_stories"), field: story_id}}
+      - name: rating_after
+        description: Rating given after the attempt; never null.
+        tests:
+          - not_null
+          - {accepted_values: {values: ["Shaky", "Solid", "Nailed it"]}}
+
+  - name: stg_skill_gaps
+    description: Skill gap findings backing role-tailored prep.
+    columns:
+      - name: gap_id
+        description: Primary key, UUID of the gap finding.
+        tests: [unique, not_null]
+      - name: match_type
+        description: strong, partial, or gap.
+        tests: [{accepted_values: {values: ["strong", "partial", "gap"]}}]
+
+  - name: stg_job_descriptions
+    description: Tracker roles the user interviews for.
+    columns:
+      - name: jd_id
+        description: Primary key, UUID of the job description.
+        tests: [unique, not_null]

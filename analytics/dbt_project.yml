@@ -1,0 +1,17 @@
+name: interviewiq_analytics
+version: 1.0.0
+config-version: 2
+profile: interviewiq
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  interviewiq_analytics:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

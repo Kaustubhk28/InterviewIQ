@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: mart_scores_by_story
+    description: Scores by story over time, one row per attempt, oldest first.
+    columns:
+      - name: story_id
+        description: The practiced story; always a real story.
+        tests:
+          - {relationships: {to: ref("stg_stories"), field: story_id}}
+
+  - name: mart_rating_movement
+    description: How often stories move between Shaky, Solid, and Nailed it.
+
+  - name: mart_weak_spots_by_competency
+    description: Average rank over each competency's stories, latest rating first.
+
+  - name: mart_sessions_per_week
+    description: Practice cadence — sessions started and completed per week.
+
+  - name: mart_delivery_trends
+    description: Weekly pace and filler averages per story.
+
+  - name: mart_company_prep
+    description: Sessions and scores grouped by the tracker role they prepared for.

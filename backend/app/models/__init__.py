@@ -13,6 +13,7 @@ from app.models.question import Question
 from app.models.session import Session
 from app.models.session_question import SessionQuestion
 from app.models.skill_gap import SkillGap
+from app.models.story import Story, StoryAttempt
 from app.models.user import User
 
 __all__ = [
@@ -23,5 +24,7 @@ __all__ = [
     "Session",
     "SessionQuestion",
     "SkillGap",
+    "Story",
+    "StoryAttempt",
     "User",
 ]

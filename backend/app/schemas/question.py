@@ -3,7 +3,6 @@ Pydantic schemas for question-related API responses.
 """
 
 import uuid
-from typing import Literal
 
 from pydantic import BaseModel
 

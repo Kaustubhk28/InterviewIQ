@@ -1,0 +1,206 @@
+{
+"version": "draft-2",
+"canonical_facts": {
+"ai_assistant_tools_reports_docs": "65 permission-checked tools across 60 live reports and 80 documents",
+"ai_assistant_response_time": "response time cut from 60+ seconds to 7 seconds",
+"ai_assistant_cost_per_answer": "$0.06 per answer",
+"chatbot_v1_documents": "50+ compliance, policy, and training documents",
+"chatbot_v1_audience": "self-service knowledge base for 40+ employees",
+"sif_accounts_processed": "20 to 30K accounts in the monthly SIF settlement process (brief-sourced)",
+"dashboards_self_service_count": "15+ self-service dashboards built",
+"iar_query_runtime": "Internal Activity Report runtime cut from 17 minutes to 68 seconds (brief-sourced)",
+"observability_manual_checks": "30 min/day of manual log-checking across 22 imports replaced",
+"scheduled_jobs_standardized": "70 scheduled jobs standardized",
+"etl_integrations": "12+ integrations (10 vendor SFTP feeds, Tratta API, RevSpring)",
+"etl_records_monthly": "10K+ records monthly at 99% clean load rate",
+"placement_processing_time": "client placement processing cut from 2 to 4 hours per client to seconds (brief-sourced)",
+"cicd_deployment_errors": "deployment errors down 95%",
+"dependabot_alerts_resolved": "9 critical and 89 high Dependabot alerts resolved",
+"rbac_permission_tiers": "RBAC expanded from 3-role model to 7 permission tiers",
+"dashboards_count": "60+ Flask dashboards under RBAC governance",
+"letter_tool_types": "18+ compliance and settlement letter types",
+"letters_generated": "1,350+ letters since June 2026",
+"dashboards_letter_tool_time_saved": "20 hours/week saved across self-service dashboards and the letter tool",
+"keelworks_faq_threshold": "80% similarity threshold across 150+ topics",
+"keelworks_faq_response_time": "response times cut by 30%",
+"keelworks_api_latency": "sub-200ms API responses",
+"keelworks_applications_monthly": "50+ monthly applications processed",
+"keelworks_manual_review_reduction": "manual data review cut by 40%",
+"keelworks_releases": "3 major releases across 8 two-week sprints",
+"bridge_records_migrated": "28,000+ records across a 30-year legacy dataset",
+"bridge_program_impact": "program evaluation and fundraising improved by 20%",
+"bridge_forecasting_accuracy": "32% improvement in donation forecasting accuracy",
+"bridge_forecast_values": "$37K model forecast vs $28K manual estimates",
+"bridge_students_mentored": "25 underprivileged students mentored",
+"bridge_certification_rate": "90% of mentored students certified",
+"robokart_records": "10,000+ student records processed at 99.5% accuracy",
+"robokart_assessment_gain": "assessment scores boosted by 25%",
+"robokart_efficiency_gain": "operational efficiency improved by 25% via Power BI dashboards",
+"ipl_seasons": "17 IPL seasons (2008-2024)",
+"ipl_accuracy": "90%+ NL-to-SQL accuracy",
+"ipl_latency": "sub-3s latency"
+},
+"ratings_scale": ["Shaky", "Solid", "Nailed it"],
+"stories": [
+{
+"id": "S1",
+"title": "Rebuilt a stagnant chatbot into a leadership AI assistant, answers down to 7 seconds",
+"competencies": ["Impact", "Scope & Influence"],
+"facts_used": ["ai_assistant_tools_reports_docs", "ai_assistant_response_time", "ai_assistant_cost_per_answer"],
+"initial_rating": "Nailed it",
+"full_version": "At Starmark I had built a self-hosted chatbot over our policy documents, but it was slow and barely used, and leadership already had reports for numbers. When our Claude Teams plan started sending monthly API credits nobody was using, I asked my manager if I could build with them. I rebuilt the chatbot into an AI assistant for leadership on the Claude API, with 65 permission-checked tools across 60 live reports and 80 documents. Every answer is audited and PII is excluded. Response time dropped from over 60 seconds to 7 seconds, at about $0.06 per answer."
+},
+{
+"id": "S2",
+"title": "Hybrid retrieval made compliance answers trustworthy for 40+ staff",
+"competencies": ["Ambiguity", "Execution & Delivering Results"],
+"facts_used": ["chatbot_v1_documents", "chatbot_v1_audience"],
+"initial_rating": "Solid",
+"full_version": "When I joined Starmark, compliance knowledge sat with one person, the head of collections, and every collector question about bankruptcy handling or state rules went to him. I was asked to build a knowledge assistant over 50+ policy, script, and training documents. Pure semantic search missed exact regulatory wording, and pure keyword search missed rephrased questions, so I combined SBERT embeddings in ChromaDB with a custom BM25 index and merged the rankings. I used a locally hosted model because the documents could not leave our environment, then tuned it through a 3-month logged pilot. It became the self-service knowledge base for 40+ employees."
+},
+{
+"id": "S3",
+"title": "Replaced a monthly manual Excel process with self-service dashboards",
+"competencies": ["Impact", "Execution & Delivering Results"],
+"facts_used": ["sif_accounts_processed", "dashboards_self_service_count"],
+"initial_rating": "Nailed it",
+"full_version": "At Starmark, leadership reporting ran through IT. Every month, someone exported 20 to 30K accounts, applied settlement eligibility rules in Excel by hand, and produced the offer list, a 2 to 3 hour job that broke whenever the criteria changed. I built a Flask dashboard backed by PostgreSQL where leadership sets the eligibility rules directly in the UI. The rules are stored centrally and the system processes eligibility end to end, so the run is repeatable and auditable. It became part of 15+ self-service dashboards that replaced Excel reports and ad-hoc SQL requests from leadership."
+},
+{
+"id": "S4",
+"title": "Cut a leadership report from 17 minutes to 68 seconds",
+"competencies": ["Execution & Delivering Results", "Impact"],
+"facts_used": ["iar_query_runtime"],
+"initial_rating": "Solid",
+"full_version": "The Internal Activity Report was one of leadership's main views of call metrics, email campaigns, and payment activity at Starmark, but the query behind it took 17 minutes to run, so decisions waited on it. I profiled the query and found the same expensive join running repeatedly because age-bucket calculations were embedded in the SQL. I extracted that join into a single staging table and moved the age-bucketing into Python as a post-processing step. Runtime fell from 17 minutes to 68 seconds, and leadership could refresh the report during a meeting instead of planning around it."
+},
+{
+"id": "S5",
+"title": "Replaced 30 minutes of daily manual log checks with live observability",
+"competencies": ["Execution & Delivering Results", "Scope & Influence"],
+"facts_used": ["observability_manual_checks", "scheduled_jobs_standardized"],
+"initial_rating": "Solid",
+"full_version": "At Starmark, checking whether our overnight and morning batch jobs had run meant opening log files one by one, about 30 minutes of manual checking every day across 22 imports, and failures were sometimes found hours later by the people missing the data. I built a Python watchdog that flagged missing log files within set time windows, then a centralized logging framework with run-level and step-level tables in PostgreSQL and a Flask dashboard showing failures in real time. I standardized the pattern across 70 scheduled jobs, using a fallback logger so older scripts kept working during migration. Failure detection went from hours to seconds."
+},
+{
+"id": "S6",
+"title": "Standardized 12+ partner feeds into one pipeline at 99% clean load",
+"competencies": ["Execution & Delivering Results", "Impact"],
+"facts_used": ["etl_integrations", "etl_records_monthly"],
+"initial_rating": "Nailed it",
+"full_version": "I own the ETL layer at Starmark for 12+ integrations, 10 vendor SFTP feeds, the Tratta API, and RevSpring, covering payment, promise, and postdate data. Before I standardized it, each feed had its own habits and failures were easy to miss. I rebuilt them into one ingest, validate, transform, load pipeline that checks schema and record counts before loading into PostgreSQL and DebtMaster, with success and failure notifications on every run. The pipelines now process 10K+ records monthly at a 99% clean load rate, and a bad file surfaces the same morning instead of becoming a downstream data gap."
+},
+{
+"id": "S7",
+"title": "Took client placement processing from hours per client to seconds",
+"competencies": ["Impact", "Execution & Delivering Results"],
+"facts_used": ["placement_processing_time"],
+"initial_rating": "Solid",
+"full_version": "When a new client placed accounts with Starmark, the files arrived encrypted over FTP and someone had to decrypt them, clean them, and reformat them in Excel against that client's schema before anything could load into DebtMaster. It took 2 to 4 hours per client and the steps changed with every data format. I built an automated processor that ingests the encrypted files, decrypts them, applies client-specific transformation rules, and produces a DebtMaster-ready import file. Placement processing dropped from hours of manual work per client to seconds, and new clients started loading the same day their files arrived."
+},
+{
+"id": "S8",
+"title": "Brought a no-version-control team to PR-gated releases, errors down 95%",
+"competencies": ["Scope & Influence", "Communication"],
+"facts_used": ["cicd_deployment_errors", "dependabot_alerts_resolved"],
+"initial_rating": "Shaky",
+"full_version": "When I joined Starmark there was no version control. Code lived in shared folders, fixes went straight into production, and incidents happened once or twice a week with no rollback. The company was also heading into a SOC 2 audit. I introduced Git, separated development and production environments, moved secrets into Bitwarden, and built a GitHub Actions pipeline with PR-gated releases and required checks. The senior developer preferred fixing production directly, so I ran old and new workflows in parallel for two months until he saw the incident rate fall. Deployment errors dropped 95%, and we closed 9 critical and 89 high Dependabot alerts."
+},
+{
+"id": "S9",
+"title": "Expanded dashboard access from 3 roles to 7 tiers and passed SOC 2",
+"competencies": ["Scope & Influence", "Execution & Delivering Results"],
+"facts_used": ["rbac_permission_tiers", "dashboards_count"],
+"initial_rating": "Solid",
+"full_version": "Our internal dashboards at Starmark started with a simple 3-role model, but as they spread across domestic and overseas teams, that stopped being safe. Collectors and supervisors in different regions could see accounts outside their scope, which is a real problem in a regulated business heading into a SOC 2 audit. I expanded access control from 3 roles to 7 permission tiers across 60+ Flask dashboards and added row-level filtering so collectors and supervisors only see the accounts assigned to their scope. The new model passed the SOC 2 audit, and scoping questions stopped coming back to my team."
+},
+{
+"id": "S10",
+"title": "Automated 18+ letter types, 1,350+ letters generated",
+"competencies": ["Impact", "Execution & Delivering Results"],
+"facts_used": ["letter_tool_types", "letters_generated", "dashboards_letter_tool_time_saved"],
+"initial_rating": "Shaky",
+"full_version": "At Starmark, compliance and settlement letters were drafted by hand in Word, one at a time, and the wording had to match approved templates exactly. I built a letter tool that generates 18+ compliance and settlement letter types directly from the Word templates, pulling the account data in automatically so staff pick the letter type and review the output instead of typing it. The tool has generated 1,350+ letters since June 2026. Together with the self-service dashboards, it helps save 20 hours a week that used to go into manual drafting and reporting."
+},
+{
+"id": "S11",
+"title": "Delayed a regulator's urgent request and caught a skewed join",
+"competencies": ["Communication", "Ambiguity"],
+"facts_used": [],
+"initial_rating": "Shaky",
+"full_version": "A state regulator requested loan reporting data from Starmark on a tight deadline, and the request had been missed in email, so it reached me already late with pressure to extract and send immediately. Sending fast was the easy option, but wrong numbers to a regulator would have been far worse than a short delay. I pushed back on the timeline, reviewed the query logic before running it, and found a join condition that would have skewed the results. I fixed the join, validated the output, and delivered the corrected dataset about an hour later than first expected. The delay was accepted as the right call."
+},
+{
+"id": "S12",
+"title": "Found a race condition inflating promise counts behind successful loads",
+"competencies": ["Execution & Delivering Results", "Impact"],
+"facts_used": ["etl_integrations"],
+"initial_rating": "Nailed it",
+"full_version": "The forecasting dashboards at Starmark started showing promise counts higher than what our collection agencies reported, even though every ETL load reported success. I compared record counts in PostgreSQL against the source files and found the same accounts loaded more than once. Tracing the download step, I found the cause: files landed under a fixed filename, and when a partner re-uploaded a corrected file mid-run, the download overwrote the file in place and the loader picked up a mix of both versions. I removed the duplicates, switched downloads to timestamped filenames, added record-count validation and duplicate rejection, and put reconciliation alerts on the monitoring dashboard."
+},
+{
+"id": "S13",
+"title": "FAQ chatbot matched 150+ topics at an 80% similarity threshold",
+"competencies": ["Ambiguity", "Communication"],
+"facts_used": ["keelworks_faq_threshold", "keelworks_faq_response_time"],
+"initial_rating": "Solid",
+"full_version": "At KeelWorks, a nonprofit running career programs, the same questions came in from learners again and again, and staff answered them manually. The questions were phrased in many different ways, so simple keyword matching kept failing. I built an FAQ chatbot in FastAPI using SBERT embeddings that matches a question to the right topic at an 80% similarity threshold, and I used sentiment analysis and topic modeling on incoming questions to find where answers were weak and add coverage. The chatbot grew to 150+ topics and cut response times by 30%, so learners got answers immediately instead of waiting on staff."
+},
+{
+"id": "S14",
+"title": "Cut manual application review 40% with a sub-200ms extraction API",
+"competencies": ["Execution & Delivering Results", "Impact"],
+"facts_used": ["keelworks_applications_monthly", "keelworks_api_latency", "keelworks_manual_review_reduction"],
+"initial_rating": "Shaky",
+"full_version": "KeelWorks received 50+ program applications every month, and staff read each one by hand to pull out names, contact details, and other personal information before it could be processed. I built an ML-powered API with FastAPI and Uvicorn that uses NLTK and named entity recognition to extract that information automatically, returning results in under 200 milliseconds so it could sit inside the existing workflow without slowing anyone down. Manual data review dropped by 40%, and staff time went back to reviewing applications instead of transcribing them."
+},
+{
+"id": "S15",
+"title": "Shipped 3 major releases across 8 sprints with no forced API changes",
+"competencies": ["Communication", "Execution & Delivering Results"],
+"facts_used": ["keelworks_releases"],
+"initial_rating": "Shaky",
+"full_version": "At KeelWorks I owned delivery for the data platform work across 3 major releases in 8 two-week sprints. The risk was coordination: API changes affected the chatbot and the extraction service at the same time, and the team worked remotely across time zones. I owned API versioning so older endpoints kept working while new ones rolled out, ran endpoint testing before each release, and handled deployment myself so problems surfaced in testing rather than in front of users. All 3 releases shipped on the sprint plan, and versioning meant no consumer of the API had to change anything on release day."
+},
+{
+"id": "S16",
+"title": "Turned 30 years of scattered files into one Snowflake warehouse",
+"competencies": ["Ambiguity", "Execution & Delivering Results"],
+"facts_used": ["bridge_records_migrated", "bridge_program_impact"],
+"initial_rating": "Nailed it",
+"full_version": "Bridge to Calculus had 30 years of student, program, and donation data scattered across Excel files, Access databases, and CSVs, with the same fields meaning different things in different years. I spent the first weeks building a data dictionary with staff, mapping each field and clarifying definitions before loading anything. Then I migrated 28,000+ records into a Snowflake warehouse with a star schema, using validation rules, deduplication, and normalization to clean the historical data on the way in. The warehouse became the single source of truth and improved program evaluation and fundraising by 20%."
+},
+{
+"id": "S17",
+"title": "Improved donation forecasting accuracy 32%, $37K vs $28K manual",
+"competencies": ["Impact", "Communication"],
+"facts_used": ["bridge_forecast_values", "bridge_forecasting_accuracy"],
+"initial_rating": "Solid",
+"full_version": "Bridge to Calculus planned its budget around manual donation estimates that were routinely off by thousands of dollars, which is a lot for a small nonprofit. Using the new Snowflake warehouse, I built a forecasting model on historical giving, donor retention, and program participation, and put it in Tableau dashboards leadership could explore themselves. The model projected $37K where the manual estimate said $28K, and forecasting accuracy improved by 32%. Leadership started planning programs and allocating resources from the model instead of from rough estimates."
+},
+{
+"id": "S18",
+"title": "Mentored 25 students to a 90% certification rate",
+"competencies": ["Communication", "Scope & Influence"],
+"facts_used": ["bridge_students_mentored", "bridge_certification_rate"],
+"initial_rating": "Shaky",
+"full_version": "Alongside the data work at Bridge to Calculus, I mentored 25 underprivileged students in data analytics and Excel. Most had never used data tools before, and a generic curriculum would have lost them in the first week. I designed a hands-on curriculum built around small exercises on real program data, so each session ended with something they had actually built and could explain. I checked progress individually and adjusted the pace for students who fell behind. By the end, 90% of the students earned their certification, and several used the projects from the course as their first portfolio pieces."
+},
+{
+"id": "S19",
+"title": "Processed 10,000+ student records at 99.5% accuracy",
+"competencies": ["Execution & Delivering Results", "Impact"],
+"facts_used": ["robokart_records", "robokart_assessment_gain", "robokart_efficiency_gain"],
+"initial_rating": "Solid",
+"full_version": "At Robokart, student data came from 3 separate sources and assessment reporting meant stitching files together by hand, which made the numbers slow and unreliable. I streamlined the Alteryx ETL workflows across those 3 sources and processed 10,000+ student records with 99.5% accuracy, then built Power BI dashboards so managers could see assessment and operations data without waiting for a manual report. Assessment scores rose by 25% once trainers could see where students were struggling, and operational efficiency improved by 25%."
+},
+{
+"id": "S20",
+"title": "Built an NL-to-SQL cricket app at 90%+ accuracy, sub-3s latency",
+"competencies": ["Ambiguity", "Impact"],
+"facts_used": ["ipl_seasons", "ipl_accuracy", "ipl_latency"],
+"initial_rating": "Shaky",
+"full_version": "As a side project, I wanted to let cricket fans ask questions about IPL matches in plain language instead of writing SQL. I built a RAG pipeline on Snowflake covering 17 seasons of IPL data from 2008 to 2024, using GPT-4 to translate questions into SQL, with validation on the generated queries before they ran. The hard part was trust: a wrong query still returns a confident-looking answer, so I added SQL validation and checks against known results. The Streamlit app reached 90%+ accuracy with sub-3s latency, and users could export results to CSV."
+}
+]
+}
